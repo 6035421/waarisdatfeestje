@@ -1,9 +1,7 @@
 <?php
 session_start();
+require_once 'autoload.php';
 require_once 'config/database.php';
-require_once 'models/User.php';
-require_once 'models/Activity.php';
-require_once 'models/Notification.php';
 
 $user = null;
 if (isset($_SESSION['user_id'])) {

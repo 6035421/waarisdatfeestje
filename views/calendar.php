@@ -7,7 +7,7 @@ if (!$user) {
 $month = $_GET['month'] ?? date('n');
 $year = $_GET['year'] ?? date('Y');
 
-// Validate month and year
+// Valideer de maand en jaar
 $month = max(1, min(12, (int)$month));
 $year = max(2020, min(2030, (int)$year));
 
@@ -19,7 +19,7 @@ $startDate->modify('-' . ($startDate->format('N') - 1) . ' days'); // Go to Mond
 $endDate = new DateTime($lastDay->format('Y-m-d'));
 $endDate->modify('+' . (7 - $endDate->format('N')) . ' days'); // Go to Sunday
 
-// Get activities for this month
+// Haal de activiteiten voor deze maand op
 $activities = Activity::getAll();
 $monthActivities = [];
 foreach ($activities as $activity) {

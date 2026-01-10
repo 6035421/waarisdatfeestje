@@ -1,7 +1,7 @@
 <?php
 session_start();
+require_once '../autoload.php';
 require_once '../config/database.php';
-require_once '../models/Activity.php';
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: ../index.php?page=login');

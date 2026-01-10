@@ -1,11 +1,10 @@
 <?php
-require_once 'config/database.php';
-require_once 'models/Activity.php';
-require_once 'services/WeatherService.php';
+require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/../config/database.php';
 
 echo "Fixing weather data for existing outdoor activities...\n\n";
 
-// Get all activities
+// Krijg alle activiteiten
 $activities = Activity::getAll();
 $weatherService = new WeatherService();
 
@@ -20,12 +19,12 @@ foreach ($activities as $activity) {
         if (!$currentWeather) {
             echo "No weather data found. Fetching...\n";
             
-            // Try different location names if the original doesn't work
+            // Probeer verschillende locatienamen als de originele niet werkt
             $locations = [
-                $activity->getLocation() . ', Netherlands',  // Add country for better accuracy
-                $activity->getLocation() . ', NL',           // Alternative country format
-                $activity->getLocation() . ', Nederland',     // Dutch country name
-                'Amsterdam, Netherlands',  // Fallback to a major city with country
+                $activity->getLocation() . ', Netherlands',  
+                $activity->getLocation() . ', NL',          
+                $activity->getLocation() . ', Nederland', 
+                'Amsterdam, Netherlands',  // Fallback naar een grote stad met land
                 'Rotterdam, Netherlands',
                 'Utrecht, Netherlands',
                 'Den Haag, Netherlands'
@@ -43,10 +42,10 @@ foreach ($activities as $activity) {
             }
             
             if ($weatherData) {
-                // Update the activity with weather data
+                // Update de activiteit met weerdata
                 $activity->setWeatherData($weatherData);
                 
-                // Save to database
+                // Sla op in de database
                 $db = Database::getInstance()->getConnection();
                 $stmt = $db->prepare("UPDATE activities SET weather_data = ? WHERE id = ?");
                 $stmt->execute([json_encode($weatherData), $activity->getId()]);

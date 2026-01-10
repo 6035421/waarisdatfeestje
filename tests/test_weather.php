@@ -1,6 +1,6 @@
 <?php
 // Simple test script to debug weather API
-require_once 'services/WeatherService.php';
+require_once __DIR__ . '/../autoload.php';
 
 echo "Testing WeatherAPI.com integration...\n\n";
 

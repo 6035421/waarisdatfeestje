@@ -5,7 +5,7 @@ require_once 'services/WeatherService.php';
 
 echo "Fixing weather data for Dutch locations...\n\n";
 
-// Get all activities
+// Krijg alle activiteiten
 $activities = Activity::getAll();
 $weatherService = new WeatherService();
 
@@ -15,7 +15,7 @@ foreach ($activities as $activity) {
     echo "Location: " . $activity->getLocation() . "\n";
     
     if ($activity->getType() === 'outdoor') {
-        // Map common Dutch locations to specific coordinates or better names
+        // Noteer de locaties die niet correct zijn
         $locationMapping = [
             'Central Park' => 'Amsterdam, Netherlands',
             'Den Haag' => 'Den Haag, Netherlands',
@@ -34,10 +34,10 @@ foreach ($activities as $activity) {
         $weatherData = $weatherService->getWeatherForLocation($mappedLocation, $activity->getDate());
         
         if ($weatherData) {
-            // Update the activity with weather data
+            // Update de activiteit met weerdata
             $activity->setWeatherData($weatherData);
             
-            // Save to database
+            // Sla op in de database
             $db = Database::getInstance()->getConnection();
             $stmt = $db->prepare("UPDATE activities SET weather_data = ? WHERE id = ?");
             $stmt->execute([json_encode($weatherData), $activity->getId()]);

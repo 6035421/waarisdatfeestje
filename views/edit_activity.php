@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($activity->save()) {
             $success = 'Activiteit succesvol bijgewerkt!';
             
-            // Update weather data if outdoor activity
+            // Update weer informatie als de activiteit buiten is
             if ($type === 'outdoor') {
                 require_once 'services/WeatherService.php';
                 $weatherService = new WeatherService();

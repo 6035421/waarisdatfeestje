@@ -7,7 +7,7 @@ if (!$user) {
 $notifications = Notification::getUserNotifications($user->getId());
 $unreadCount = Notification::getUnreadCount($user->getId());
 
-// Handle marking notifications as read
+// Handel het markeer als gelezen
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_read'])) {
     $notificationId = $_POST['notification_id'] ?? 0;
     Notification::markAsRead($notificationId, $user->getId());
@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_read'])) {
     exit;
 }
 
-// Handle marking all as read
+// Handel het markeer alle als gelezen
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_all_read'])) {
     Notification::markAllAsRead($user->getId());
     header('Location: index.php?page=notifications');

@@ -12,10 +12,30 @@ if (!$activity) {
     exit;
 }
 
+// Check of we het weer voor de activiteit moeten ophalen
+if ($activity->getType() === 'outdoor' && !$activity->getWeatherData()) {
+    require_once 'services/WeatherService.php';
+    $weatherService = new WeatherService();
+    
+    // Weer informatie ophalen voor de activiteit
+    $weatherData = $weatherService->getWeatherForLocation($activity->getLocation(), $activity->getDate());
+    
+    // Als er geen weer informatie is gevonden, gebruik 'Amsterdam' als fallback
+    if (!$weatherData) {
+        $weatherData = $weatherService->getWeatherForLocation('Amsterdam', $activity->getDate());
+    }
+    
+    // Als we het weer voor de activiteit hebben opgehaald, sla het op
+    if ($weatherData) {
+        $activity->setWeatherData($weatherData);
+        $activity->save();
+    }
+}
+
 $participants = $activity->getParticipants();
 $organizer = $activity->getOrganizer();
 
-// Handle guest invitation
+// Handel gast uitnodiging
 $inviteError = '';
 $inviteSuccess = '';
 
@@ -36,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['invite_guest'])) {
     }
 }
 
-// Handle participation status update
+// Handel de status update van een deelname
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_participation'])) {
     $participantId = $_POST['participant_id'] ?? 0;
     $status = $_POST['status'] ?? 'invited';

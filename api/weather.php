@@ -13,16 +13,16 @@ if (empty($location)) {
 
 $weatherService = new WeatherService();
 
-// Check if the date is in the future
+// Check of de datum in de toekomst valt
 $targetDate = new DateTime($date);
 $today = new DateTime();
 $daysDiff = $targetDate->diff($today)->days;
 
 if ($targetDate > $today && $daysDiff <= 14) {
-    // Use forecast for dates within 14 days (WeatherAPI.com supports up to 14 days)
+    // Gebruik de vooruitzichtservice voor datums binnen 14 dagen
     $weatherData = $weatherService->getForecastForLocation($location, $date);
 } else {
-    // Use current weather for dates further in the future or past dates
+    // Gebruik de huidige weersservice voor datums verder in de toekomst of verleden datums
     $weatherData = $weatherService->getWeatherForLocation($location, $date);
 }
 

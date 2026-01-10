@@ -4,12 +4,11 @@ class WeatherService {
     private $baseUrl = 'http://api.weatherapi.com/v1';
     
     public function __construct() {
-        // Note: You need to get a free API key from https://www.weatherapi.com/
-        $this->apiKey = 'c2ee97d7d9634db89c8130445252411'; // Replace with actual API key
+        $this->apiKey = 'c2ee97d7d9634db89c8130445252411'; 
     }
     
     public function getWeatherForLocation($location, $date) {
-        // Get current weather from WeatherAPI.com
+        // Weer informatie krijgen van WeatherAPI.com
         $url = $this->baseUrl . '/current.json?key=' . $this->apiKey . '&q=' . urlencode($location);
         
         $ch = curl_init();
@@ -32,7 +31,7 @@ class WeatherService {
     }
     
     public function getForecastForLocation($location, $date) {
-        // Get forecast from WeatherAPI.com
+        // Weer voorspelling krijgen van WeatherAPI.com
         $url = $this->baseUrl . '/forecast.json?key=' . $this->apiKey . '&q=' . urlencode($location) . '&days=1';
         
         $ch = curl_init();
@@ -76,7 +75,7 @@ class WeatherService {
     }
     
     public function getWeatherIcon($iconCode) {
-        // WeatherAPI.com provides direct icon URLs
+        // WeatherAPI.com geeft directe icon URLs
         return 'https:' . $iconCode;
     }
 }

@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($activity->save()) {
             $success = 'Activiteit succesvol aangemaakt!';
             
-            // If outdoor activity, fetch weather data
+            // Als de activiteit buiten is, fetch weather data
             if ($type === 'outdoor') {
                 require_once 'services/WeatherService.php';
                 $weatherService = new WeatherService();
