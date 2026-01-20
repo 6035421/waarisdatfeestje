@@ -4,9 +4,11 @@ if (!$user) {
     exit;
 }
 
+// Haal de activiteit op
 $activityId = $_GET['id'] ?? 0;
 $activity = Activity::findById($activityId);
 
+// Controleer of de activiteit bestaat en of de gebruiker de organizer is
 if (!$activity || $activity->getOrganizerId() != $user->getId()) {
     header('Location: index.php?page=activities');
     exit;

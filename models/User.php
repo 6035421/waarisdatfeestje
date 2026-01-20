@@ -33,6 +33,7 @@ class User {
         $this->email = $email;
     }
 
+    // Slaat de gebruiker op in de database
     public function save() {
         $db = Database::getInstance()->getConnection();
         
@@ -83,6 +84,7 @@ class User {
         return null;
     }
 
+    // Verifieer de inloggegevens van een gebruiker
     public static function authenticate($email, $password) {
         $user = self::findByEmail($email);
         if ($user && password_verify($password, $user->password)) {

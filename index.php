@@ -3,11 +3,13 @@ session_start();
 require_once 'autoload.php';
 require_once 'config/database.php';
 
+// Als er een user_id in de session staat, haal dan de user op bij user_id
 $user = null;
 if (isset($_SESSION['user_id'])) {
     $user = User::findById($_SESSION['user_id']);
 }
 
+// Bepaal welke pagina getoond moet worden
 $page = $_GET['page'] ?? 'home';
 
 switch ($page) {

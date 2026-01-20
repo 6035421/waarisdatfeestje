@@ -8,6 +8,7 @@ $search = $_GET['search'] ?? '';
 $type = $_GET['type'] ?? '';
 $status = $_GET['status'] ?? '';
 
+// Zoek en filter activiteiten
 $activities = [];
 if ($search || $type || $status) {
     $activities = Activity::search($search, $type, $status);

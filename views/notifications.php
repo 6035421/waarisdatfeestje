@@ -4,6 +4,7 @@ if (!$user) {
     exit;
 }
 
+// Haal de meldingen op voor de ingelogde user
 $notifications = Notification::getUserNotifications($user->getId());
 $unreadCount = Notification::getUnreadCount($user->getId());
 

@@ -14,10 +14,10 @@ $year = max(2020, min(2030, (int)$year));
 $firstDay = new DateTime("$year-$month-01");
 $lastDay = new DateTime("$year-$month-" . $firstDay->format('t'));
 $startDate = new DateTime($firstDay->format('Y-m-d'));
-$startDate->modify('-' . ($startDate->format('N') - 1) . ' days'); // Go to Monday
+$startDate->modify('-' . ($startDate->format('N') - 1) . ' days'); // Naar maandag
 
 $endDate = new DateTime($lastDay->format('Y-m-d'));
-$endDate->modify('+' . (7 - $endDate->format('N')) . ' days'); // Go to Sunday
+$endDate->modify('+' . (7 - $endDate->format('N')) . ' days'); // Naar zondag
 
 // Haal de activiteiten voor deze maand op
 $activities = Activity::getAll();
@@ -29,6 +29,7 @@ foreach ($activities as $activity) {
     }
 }
 
+// Bepaal de vorige en volgende maand
 $prevMonth = $month - 1;
 $prevYear = $year;
 if ($prevMonth < 1) {

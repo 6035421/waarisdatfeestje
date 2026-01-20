@@ -1,6 +1,20 @@
-class ActivityManager {
+import { EventManager } from './modules/EventManager.js';
+import { FormValidator } from './modules/FormValidator.js';
+import { WeatherManager } from './modules/WeatherManager.js';
+
+class ActivityManager extends EventManager {
+    static instance = null;
+    
     constructor() {
-        this.init();
+        if (ActivityManager.instance) {
+            return ActivityManager.instance;
+        }
+        
+        super();
+        this.formValidator = null;
+        this.weatherManager = new WeatherManager();
+        this.searchTimeout = null;
+        ActivityManager.instance = this;
     }
 
     init() {
@@ -10,29 +24,30 @@ class ActivityManager {
     }
 
     setupEventListeners() {
-        // Form submissions
+        // Formulier submissies
         const forms = document.querySelectorAll('form');
         forms.forEach(form => {
-            form.addEventListener('submit', this.handleFormSubmit.bind(this));
+            this.addEventListener(form, 'submit', this.handleFormSubmit);
         });
 
-        // Activity type change for weather
+        // Activiteit type wijziging voor weersintegratie
         const typeSelect = document.getElementById('type');
         if (typeSelect) {
-            typeSelect.addEventListener('change', this.handleTypeChange.bind(this));
+            this.addEventListener(typeSelect, 'change', this.handleTypeChange);
         }
 
-        // Search functionality
+        // Zoekfunctionaliteit
         const searchInput = document.querySelector('input[name="search"]');
         if (searchInput) {
-            searchInput.addEventListener('input', this.debounce(this.handleSearch.bind(this), 300));
+            this.addEventListener(searchInput, 'input', ActivityManager.debounce(this.handleSearch.bind(this), 300));
         }
     }
 
     setupFormValidation() {
-        const requiredFields = document.querySelectorAll('[required]');
-        requiredFields.forEach(field => {
-            field.addEventListener('blur', this.validateField.bind(this));
+        // Initialiseer form validator voor alle formulieren
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            new FormValidator(form);
         });
     }
 
@@ -43,7 +58,7 @@ class ActivityManager {
 
         if (locationInput && dateInput && typeSelect) {
             [locationInput, dateInput, typeSelect].forEach(element => {
-                element.addEventListener('change', this.checkWeatherForOutdoor.bind(this));
+                this.addEventListener(element, 'change', this.checkWeatherForOutdoor);
             });
         }
     }
@@ -56,53 +71,12 @@ class ActivityManager {
             submitButton.disabled = true;
             submitButton.textContent = 'Bezig...';
             
-            // Re-enable after 3 seconds if form doesn't submit
+            // Herstel na 3 seconden als form niet verzonden wordt
             setTimeout(() => {
                 submitButton.disabled = false;
                 submitButton.textContent = submitButton.getAttribute('data-original-text') || 'Versturen';
             }, 3000);
         }
-    }
-
-    validateField(event) {
-        const field = event.target;
-        const value = field.value.trim();
-        const isRequired = field.hasAttribute('required');
-        
-        if (isRequired && !value) {
-            this.showFieldError(field, 'Dit veld is verplicht');
-        } else if (field.type === 'email' && value && !this.isValidEmail(value)) {
-            this.showFieldError(field, 'Voer een geldig e-mailadres in');
-        } else {
-            this.clearFieldError(field);
-        }
-    }
-
-    showFieldError(field, message) {
-        this.clearFieldError(field);
-        
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'field-error';
-        errorDiv.textContent = message;
-        errorDiv.style.color = '#e74c3c';
-        errorDiv.style.fontSize = '0.9rem';
-        errorDiv.style.marginTop = '5px';
-        
-        field.parentNode.appendChild(errorDiv);
-        field.style.borderColor = '#e74c3c';
-    }
-
-    clearFieldError(field) {
-        const existingError = field.parentNode.querySelector('.field-error');
-        if (existingError) {
-            existingError.remove();
-        }
-        field.style.borderColor = '';
-    }
-
-    isValidEmail(email) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return emailRegex.test(email);
     }
 
     handleTypeChange(event) {
@@ -127,58 +101,12 @@ class ActivityManager {
     }
 
     async fetchWeatherData(location, date) {
-        const weatherDiv = document.querySelector('.weather-info');
-        
-        if (weatherDiv) {
-            weatherDiv.innerHTML = '<p>🌤️ Weerinfo wordt opgehaald...</p>';
-            weatherDiv.style.display = 'block';
-        }
-
         try {
-            const response = await fetch(`api/weather.php?location=${encodeURIComponent(location)}&date=${date}`);
-            const data = await response.json();
-            
-            if (data.success && data.weather) {
-                this.displayWeatherInfo(data.weather);
-            } else {
-                this.showWeatherError('Weerinfo niet beschikbaar');
-            }
+            const weather = await this.weatherManager.fetchWeatherData(location, date);
+            this.weatherManager.displayWeatherInfo(weather);
         } catch (error) {
-            this.showWeatherError('Fout bij ophalen van weerdata');
+            this.weatherManager.showWeatherError('Weerinfo niet beschikbaar');
         }
-    }
-
-    displayWeatherInfo(weather) {
-        const weatherDiv = document.querySelector('.weather-info');
-        if (!weatherDiv) return;
-
-        const iconUrl = weather.icon ? `https:${weather.icon}` : '';
-        
-        weatherDiv.innerHTML = `
-            <h4>🌤️ Weersvoorspelling</h4>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                ${iconUrl ? `<img src="${iconUrl}" alt="${weather.condition}" style="width: 50px; height: 50px;">` : ''}
-                <div>
-                    <strong>${weather.temperature}°C</strong>
-                    ${weather.feels_like ? `(gevoel als ${weather.feels_like}°C)` : ''}<br>
-                    <span>${weather.condition}</span>
-                </div>
-            </div>
-            ${weather.humidity ? `<div>💧 Luchtvochtigheid: ${weather.humidity}%</div>` : ''}
-            ${weather.wind_speed ? `<div>💨 Wind: ${weather.wind_speed} km/h ${weather.wind_direction || ''}</div>` : ''}
-            ${weather.pressure ? `<div>🌡️ Luchtdruk: ${weather.pressure} mb</div>` : ''}
-            ${weather.uv_index ? `<div>☀️ UV Index: ${weather.uv_index}</div>` : ''}
-        `;
-        
-        weatherDiv.style.display = 'block';
-    }
-
-    showWeatherError(message) {
-        const weatherDiv = document.querySelector('.weather-info');
-        if (!weatherDiv) return;
-
-        weatherDiv.innerHTML = `<p style="color: #e74c3c;">${message}</p>`;
-        weatherDiv.style.display = 'block';
     }
 
     showWeatherInfo() {
@@ -193,7 +121,7 @@ class ActivityManager {
         const form = event.target.closest('form');
         
         if (form) {
-            // Auto-submit search form with debounce
+            // Auto-submit zoekactie met debounce
             clearTimeout(this.searchTimeout);
             this.searchTimeout = setTimeout(() => {
                 form.submit();
@@ -201,26 +129,27 @@ class ActivityManager {
         }
     }
 
-    debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
+    // Static factory method
+    static getInstance() {
+        if (!ActivityManager.instance) {
+            ActivityManager.instance = new ActivityManager();
+        }
+        return ActivityManager.instance;
+    }
+
+    // Static method om notificaties te tonen
+    static showNotification(message, type = 'info') {
+        EventManager.createNotification(message, type);
     }
 }
 
-// Initialize the application when DOM is loaded
+// Initialiseer de applicatie wanneer DOM volledig geladen is
 document.addEventListener('DOMContentLoaded', () => {
-    new ActivityManager();
+    ActivityManager.getInstance();
 });
 
-// Utility functions
-function formatDate(dateString) {
+// Hulpfuncties
+export function formatDate(dateString) {
     const date = new Date(dateString);
     return date.toLocaleDateString('nl-NL', { 
         day: 'numeric', 
@@ -229,23 +158,9 @@ function formatDate(dateString) {
     });
 }
 
-function formatTime(timeString) {
+export function formatTime(timeString) {
     return timeString.substring(0, 5);
 }
 
-function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `alert alert-${type}`;
-    notification.textContent = message;
-    notification.style.position = 'fixed';
-    notification.style.top = '20px';
-    notification.style.right = '20px';
-    notification.style.zIndex = '1000';
-    notification.style.maxWidth = '300px';
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.remove();
-    }, 5000);
-}
+// Exporteer de hoofdklasse voor gebruik in andere modules
+export { ActivityManager };

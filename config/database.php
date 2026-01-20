@@ -6,8 +6,8 @@ class Database {
     private function __construct() {
         $host = 'localhost';
         $dbname = 'waarisdatfeestje';
-        $username = 'root';
-        $password = '';
+        $username = 'codex';
+        $password = 'root';
         
         try {
             $this->connection = new PDO("mysql:host=$host;dbname=$dbname", $username, $password);

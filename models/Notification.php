@@ -25,7 +25,7 @@ class Notification {
     public static function createForActivity($activity, $type, $excludeUserId = null) {
         $db = Database::getInstance()->getConnection();
         
-        // Get all participants of the activity
+        // Verkrijg alle deelnemers van de activiteit
         $stmt = $db->prepare("SELECT user_id, guest_email FROM activity_participants WHERE activity_id = ? AND user_id IS NOT NULL");
         $stmt->execute([$activity->getId()]);
         $participants = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -35,7 +35,7 @@ class Notification {
         foreach ($participants as $participant) {
             $userId = $participant['user_id'];
             
-            // Skip if this is the user we want to exclude
+            // Negeer als dit de gebruiker is die wij uitzonderen
             if ($excludeUserId && $userId == $excludeUserId) {
                 continue;
             }
@@ -45,7 +45,7 @@ class Notification {
             $notification->save();
         }
         
-        // Also notify the organizer if they're not excluded
+        // Stuur ook een melding naar de organisator als hij niet is uitgezondert
         if ($organizerId != $excludeUserId) {
             $message = self::generateMessage($activity, $type, true);
             $notification = new self($organizerId, $activity->getId(), $message, $type);
@@ -86,7 +86,7 @@ class Notification {
 
     public static function getUserNotifications($userId, $limit = 10) {
         $db = Database::getInstance()->getConnection();
-        $limit = (int)$limit; // Ensure it's an integer
+        $limit = (int)$limit; // Moet een integer zijn
         $stmt = $db->query("
             SELECT n.*, a.title as activity_title 
             FROM notifications n 
